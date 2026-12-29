@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import './App.css';
+import Dashboard from './components/Dashboard';
 
 const features = [
   {
@@ -30,8 +31,10 @@ function App() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [loggedInUser, setLoggedInUser] = useState(null);
 
-  function handleLogin(event) {
+  async function handleLogin(event) {
     event.preventDefault();
 
     if (!username.trim() || !password) {
@@ -39,9 +42,52 @@ function App() {
       return;
     }
 
-    setMessage(
-        'Your form is ready! Backend authentication will be connected next.'
-    );
+    setLoading(true);
+    setMessage('');
+
+    try {
+      const response = await fetch(
+          'http://localhost:8080/api/auth/login',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              username: username.trim(),
+              password,
+            }),
+          }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessage(
+            typeof data === 'string'
+                ? data
+                : 'Invalid username or password.'
+        );
+        return;
+      }
+
+      setLoggedInUser(data);
+
+    } catch (error) {
+      console.error('Login error:', error);
+
+      setMessage(
+          'Unable to connect to the server. Please check your backend.'
+      );
+
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Show Dashboard after successful login
+  if (loggedInUser) {
+    return <Dashboard user={loggedInUser} />;
   }
 
   return (
@@ -66,7 +112,9 @@ function App() {
             </header>
 
             <div className="brand-content">
-              <span className="eyebrow">YOUR HEALTHCARE PARTNER</span>
+            <span className="eyebrow">
+              YOUR HEALTHCARE PARTNER
+            </span>
 
               <h1>
                 Smart Management
@@ -81,8 +129,13 @@ function App() {
 
               <div className="feature-list">
                 {features.map((feature) => (
-                    <div className="feature-item" key={feature.title}>
-                      <div className="feature-icon">{feature.icon}</div>
+                    <div
+                        className="feature-item"
+                        key={feature.title}
+                    >
+                      <div className="feature-icon">
+                        {feature.icon}
+                      </div>
 
                       <div>
                         <h3>{feature.title}</h3>
@@ -107,7 +160,9 @@ function App() {
                 <span>✚</span>
               </div>
 
-              <h2 className="login-heading">Medical Store</h2>
+              <h2 className="login-heading">
+                Medical Store
+              </h2>
 
               <p className="login-subtitle">
                 Management System
@@ -122,9 +177,17 @@ function App() {
                 <p>Sign in to your account to continue</p>
               </div>
 
-              <form onSubmit={handleLogin} className="login-form">
+              <form
+                  onSubmit={handleLogin}
+                  className="login-form"
+              >
+
+                {/* Username */}
                 <div className="input-wrapper">
-                <span className="input-icon" aria-hidden="true">
+                <span
+                    className="input-icon"
+                    aria-hidden="true"
+                >
                   ♙
                 </span>
 
@@ -143,8 +206,12 @@ function App() {
                   />
                 </div>
 
+                {/* Password */}
                 <div className="input-wrapper">
-                <span className="input-icon" aria-hidden="true">
+                <span
+                    className="input-icon"
+                    aria-hidden="true"
+                >
                   ♙
                 </span>
 
@@ -165,19 +232,28 @@ function App() {
                   <button
                       type="button"
                       className="password-toggle"
-                      onClick={() => setShowPassword(!showPassword)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      onClick={() =>
+                          setShowPassword(!showPassword)
+                      }
+                      aria-label={
+                        showPassword
+                            ? 'Hide password'
+                            : 'Show password'
+                      }
                   >
                     {showPassword ? 'Hide' : 'Show'}
                   </button>
                 </div>
 
+                {/* Login Options */}
                 <div className="login-options">
                   <label className="remember-option">
                     <input
                         type="checkbox"
                         checked={rememberMe}
-                        onChange={(event) => setRememberMe(event.target.checked)}
+                        onChange={(event) =>
+                            setRememberMe(event.target.checked)
+                        }
                     />
 
                     <span>Remember me</span>
@@ -196,16 +272,29 @@ function App() {
                   </button>
                 </div>
 
-                <button type="submit" className="login-button">
+                {/* Login Button */}
+                <button
+                    type="submit"
+                    className="login-button"
+                    disabled={loading}
+                >
                   <span>↪</span>
-                  Sign In to Your Account
+
+                  {loading
+                      ? 'Signing In...'
+                      : 'Sign In to Your Account'}
                 </button>
 
+                {/* Error Messages */}
                 {message && (
-                    <p className="form-message" role="status">
+                    <p
+                        className="form-message"
+                        role="status"
+                    >
                       {message}
                     </p>
                 )}
+
               </form>
 
               <div className="login-separator">
@@ -216,14 +305,18 @@ function App() {
 
               <div className="security-note">
                 <span>🔒</span>
-                <p>Secure <b>·</b> Reliable <b>·</b> Trusted</p>
+                <p>
+                  Secure <b>·</b> Reliable <b>·</b> Trusted
+                </p>
               </div>
 
               <p className="copyright">
                 © {new Date().getFullYear()} Medical Store Management System
               </p>
+
             </div>
           </div>
+
         </section>
       </main>
   );
