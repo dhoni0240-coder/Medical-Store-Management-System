@@ -20,6 +20,12 @@ public class DatabaseConnection {
     // Establish database connection
     public static Connection getConnection() {
 
+        System.out.println("DB_USERNAME configured: "
+                + (USERNAME != null && !USERNAME.isBlank()));
+
+        System.out.println("DB_PASSWORD configured: "
+                + (PASSWORD != null && !PASSWORD.isBlank()));
+
         if (USERNAME == null || USERNAME.isBlank()
                 || PASSWORD == null || PASSWORD.isBlank()) {
 

@@ -1,4 +1,7 @@
 package medical_store_backend.dto;
 
-public class LoginRequest {
+public record LoginRequest(
+        String username,
+        String password
+) {
 }
