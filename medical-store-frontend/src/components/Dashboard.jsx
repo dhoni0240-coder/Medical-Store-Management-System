@@ -22,7 +22,7 @@ const activities = [
     },
 ];
 
-function Dashboard({ user }) {
+function Dashboard({ user, onNavigate }) {
 
     // Dashboard Statistics
     const [totalMedicines, setTotalMedicines] = useState(null);
@@ -185,8 +185,27 @@ function Dashboard({ user }) {
                     <p className="nav-heading">MAIN MENU</p>
 
                     <a href="#" className="nav-item active">📊 Dashboard</a>
-                    <a href="#" className="nav-item">💊 Medicines</a>
-                    <a href="#" className="nav-item">📦 Inventory</a>
+                    <button
+                        type="button"
+                        className="nav-item"
+                        onClick={() => onNavigate('medicines')}
+                    >
+                        💊 Medicines
+                    </button>
+                    <button
+                        type="button"
+                        className="nav-item"
+                        onClick={() => onNavigate('expiry')}
+                    >
+                        📦 Inventory & Expiry Alerts
+                    </button>
+                    <button
+                        type="button"
+                        className="nav-item"
+                        onClick={() => onNavigate('low-stock')}
+                    >
+                        ⚠️ Low Stock Alerts
+                    </button>
                     <a href="#" className="nav-item">👥 Customers</a>
                     <a href="#" className="nav-item">🚚 Suppliers</a>
                     <a href="#" className="nav-item">🧾 Billing</a>

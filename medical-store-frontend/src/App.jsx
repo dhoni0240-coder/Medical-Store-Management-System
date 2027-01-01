@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import './App.css';
 import Dashboard from './components/Dashboard';
+import Medicines from './components/Medicines';
+import ExpiryAlerts from './components/ExpiryAlerts';
+import LowStockAlerts from './components/LowStockAlerts';
 
 const features = [
   {
@@ -33,6 +36,7 @@ function App() {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [loggedInUser, setLoggedInUser] = useState(null);
+  const [activePage, setActivePage] = useState('dashboard');
 
   async function handleLogin(event) {
     event.preventDefault();
@@ -72,6 +76,7 @@ function App() {
       }
 
       setLoggedInUser(data);
+      setActivePage('dashboard');
 
     } catch (error) {
       console.error('Login error:', error);
@@ -85,9 +90,36 @@ function App() {
     }
   }
 
-  // Show Dashboard after successful login
+  // Display application pages after successful login
   if (loggedInUser) {
-    return <Dashboard user={loggedInUser} />;
+    if (activePage === 'medicines') {
+      return (
+          <Medicines
+              onBack={() => setActivePage('dashboard')}
+          />
+      );
+    }
+    if (activePage === 'expiry') {
+      return (
+          <ExpiryAlerts
+              onBack={() => setActivePage('dashboard')}
+          />
+      );
+    }
+    if (activePage === 'low-stock') {
+      return (
+          <LowStockAlerts
+              onBack={() => setActivePage('dashboard')}
+          />
+      );
+    }
+
+    return (
+        <Dashboard
+            user={loggedInUser}
+            onNavigate={setActivePage}
+        />
+    );
   }
 
   return (
@@ -105,16 +137,16 @@ function App() {
               </div>
 
               <span className="brand-tagline">
-              Better Health.
-              <br />
-              Brighter Tomorrow.
-            </span>
+                            Better Health.
+                            <br />
+                            Brighter Tomorrow.
+                        </span>
             </header>
 
             <div className="brand-content">
-            <span className="eyebrow">
-              YOUR HEALTHCARE PARTNER
-            </span>
+                        <span className="eyebrow">
+                            YOUR HEALTHCARE PARTNER
+                        </span>
 
               <h1>
                 Smart Management
@@ -184,12 +216,12 @@ function App() {
 
                 {/* Username */}
                 <div className="input-wrapper">
-                <span
-                    className="input-icon"
-                    aria-hidden="true"
-                >
-                  ♙
-                </span>
+                                <span
+                                    className="input-icon"
+                                    aria-hidden="true"
+                                >
+                                    ♙
+                                </span>
 
                   <input
                       type="text"
@@ -208,12 +240,12 @@ function App() {
 
                 {/* Password */}
                 <div className="input-wrapper">
-                <span
-                    className="input-icon"
-                    aria-hidden="true"
-                >
-                  ♙
-                </span>
+                                <span
+                                    className="input-icon"
+                                    aria-hidden="true"
+                                >
+                                    ♙
+                                </span>
 
                   <input
                       type={showPassword ? 'text' : 'password'}
